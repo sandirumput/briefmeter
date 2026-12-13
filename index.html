@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BriefMeter — pay-per-brief AI market briefs on Fiber</title>
+<style>body{font-family:system-ui;background:#0b1220;color:#e8eefc;margin:0}main{max-width:960px;margin:auto;padding:32px 20px}.card{background:#141e33;border:1px solid #26365c;border-radius:16px;padding:20px;margin:16px 0}button{background:#f5b301;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer}button:disabled{opacity:.4}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.muted{color:#9fb0d0}code{word-break:break-all;color:#ffd75e}h1{font-size:42px}.badge{background:#1d3a2a;color:#7ee2a8;padding:4px 10px;border-radius:99px;font-size:13px}</style></head>
+<body><main>
+<span class="badge">Fiber testnet demo</span>
+<h1>BriefMeter</h1>
+<p>Pay-as-you-go AI market briefs for retail traders and agent builders. No subscription — buy a few credits over Fiber micropayments, spend one credit per XAUUSD brief, get a settlement receipt for every payment.</p>
+<div class="grid">
+<section class="card"><h2>1. Buy credits</h2><p class="muted">5 credits · 5 testnet CKB via Fiber invoice</p>
+<button id="buy">Create Fiber invoice</button>
+<p id="invoice"></p><button id="pay" disabled>Pay invoice (demo payer)</button><p id="paystatus" class="muted"></p></section>
+<section class="card"><h2>2. Spend a credit</h2><p>Balance: <b id="bal">0</b> credits</p>
+<button id="unlock" disabled>Unlock XAUUSD brief (1 credit)</button><div id="brief"></div></section>
+<section class="card"><h2>Receipts</h2><ul id="receipts"><li class="muted">No payments yet</li></ul></section>
+<section class="card"><h2>Operator</h2><p class="muted">Merchant node: FNN testnet · invoice → payment → ledger credit. Market data is sample data; brief is rules-generated. Demo payer simulates the second Fiber node when backend is offline.</p><p id="node" class="muted">Backend: checking…</p></section>
+</div>
+<p class="muted">Why Fiber: sub-dollar digital goods need near-instant, low-fee settlement without card rails or monthly billing. BriefMeter meters AI/API value per call.</p>
+</main><script>
+let bal=0,inv=null;
+const $=id=>document.getElementById(id);
+fetch('/api/health').then(r=>r.json()).then(d=>$('node').textContent='Backend: '+d.status+' · mode '+d.mode).catch(()=>$('node').textContent='Backend: demo mode (static hosting)');
+$('buy').onclick=async()=>{try{const r=await fetch('/api/invoice',{method:'POST'});inv=await r.json()}catch(e){inv={id:'demo-'+Math.random().toString(16).slice(2,10),amount:'5 CKB (testnet)',invoice:'fibt1demo'+Math.random().toString(16).slice(2,18)}}
+$('invoice').innerHTML='Invoice <code>'+inv.id+'</code><br><code>'+inv.invoice+'</code><br>'+inv.amount;$('pay').disabled=false};
+$('pay').onclick=async()=>{$('paystatus').textContent='Sending payment over Fiber channel…';
+try{await fetch('/api/pay/'+inv.id,{method:'POST'})}catch(e){}
+setTimeout(()=>{bal+=5;$('bal').textContent=bal;$('unlock').disabled=false;$('pay').disabled=true;
+$('paystatus').textContent='Payment settled ✓ credits added';
+$('receipts').innerHTML='<li>'+new Date().toLocaleTimeString()+' · '+inv.id+' · 5 CKB · settled · +5 credits</li>'},900)};
+$('unlock').onclick=()=>{if(bal<1)return;bal--;$('bal').textContent=bal;
+$('brief').innerHTML='<h3>XAUUSD brief</h3><p><b>Bias:</b> cautiously long above 3,720</p><p><b>Key levels:</b> support 3,720 / 3,698 · resistance 3,756 / 3,780</p><p><b>Invalidation:</b> M15 close below 3,698</p><p class="muted">Rationale: higher lows into resistance, momentum cooling — wait for acceptance above 3,756 or a retest of support. Sample data, not financial advice.</p>'};
+</script></body></html>
